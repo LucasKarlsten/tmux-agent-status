@@ -24,23 +24,66 @@ not been validated.
 
 ## Install
 
-### TPM
+### TPM (recommended)
 
-Add the following to your existing tmux configuration, before TPM's final
-initialization line:
+[TPM (Tmux Plugin Manager)](https://github.com/tmux-plugins/tpm) is not
+included with tmux. It is required for this installation method, but not
+for the manual method below.
 
-```tmux
-set -g @plugin 'LucasKarlsten/tmux-agent-status'
-set -g @agent-status-copilot on
+**1. Install TPM if you do not already have it.**
+
+```bash
+git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 ```
 
-Reload your tmux config and press your prefix followed by uppercase `I`.
-Restart Copilot CLI to load the new personal hooks. The second setting is
-an explicit opt-in to registering the Copilot adapter.
+**2. Configure tmux.**
 
-If you do not want the plugin to manage hook registration automatically, omit
-that setting and run `bash scripts/install-hooks.sh install` from the plugin
-checkout once instead.
+Open your existing `~/.tmux.conf` or `${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf`.
+For a new TPM setup using the path above, add this block at the end:
+
+```tmux
+set-environment -g TMUX_PLUGIN_MANAGER_PATH "$HOME/.tmux/plugins/"
+set -g @plugin 'tmux-plugins/tpm'
+set -g @plugin 'LucasKarlsten/tmux-agent-status'
+set -g @agent-status-copilot on
+
+# Keep TPM initialization last.
+run '~/.tmux/plugins/tpm/tpm'
+```
+
+If you already use TPM, keep your existing plugin-manager path, TPM entry
+and initialization line. Add only the agent-status plugin and Copilot opt-in
+before that line; do not initialize TPM twice.
+
+**3. Reload and install.**
+
+Inside tmux, reload the configuration (run only the command for the path you edited):
+
+```bash
+tmux source-file ~/.tmux.conf
+# Or, for an XDG configuration:
+tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
+```
+
+Press your tmux prefix followed by uppercase `I` (Shift+i).
+The default prefix is Ctrl+b; use your own prefix if you changed it.
+Reloading alone does not download the plugin.
+
+**4. Restart Copilot CLI** to load the newly installed personal hooks.
+The `@agent-status-copilot on` setting explicitly opts in to hook registration.
+If you prefer manual hook registration, omit it and run
+`bash scripts/install-hooks.sh install` from the plugin checkout once instead.
+
+**5. Verify the installation.** Inside tmux:
+
+```bash
+tmux show-options -gv @agent-status-script
+```
+
+This should show a path to the plugin's `scripts/agent-status.sh`.
+If the Copilot hook installer reports a conflict, inspect the existing
+`tmux-agent-status.json` hook; the installer does not overwrite existing
+files or symlinks.
 
 ### Manual
 
