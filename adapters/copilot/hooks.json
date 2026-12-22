@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "bash __AGENT_STATUS_SCRIPT__ --hook idle",
+        "timeoutSec": 2
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "bash __AGENT_STATUS_SCRIPT__ --hook working",
+        "timeoutSec": 2
+      }
+    ],
+    "notification": [
+      {
+        "type": "command",
+        "bash": "bash __AGENT_STATUS_SCRIPT__ --hook waiting",
+        "timeoutSec": 2,
+        "matcher": "permission_prompt|elicitation_dialog"
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "bash __AGENT_STATUS_SCRIPT__ --hook working",
+        "timeoutSec": 2
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "bash __AGENT_STATUS_SCRIPT__ --hook working",
+        "timeoutSec": 2
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "bash __AGENT_STATUS_SCRIPT__ --hook done",
+        "timeoutSec": 2
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "bash __AGENT_STATUS_SCRIPT__ --hook idle",
+        "timeoutSec": 2
+      }
+    ]
+  }
+}
